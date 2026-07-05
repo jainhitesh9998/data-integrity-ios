@@ -20,8 +20,7 @@ needs to change.
 
 This vendored copy is used **only by the `ecdsa-sd-2023` derive path** and is a
 frozen snapshot of upstream **0.2.2**; it does **not** update automatically. When
-upstream ships a relevant fix (e.g. for the `test075` first-degree-hash ordering
-bug), re-sync it:
+upstream ships a relevant fix or version bump, re-sync it:
 
 1. Copy the updated `Sources/RDFCanonize/*.swift` from the new upstream tag into
    this directory.

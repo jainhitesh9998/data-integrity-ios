@@ -65,7 +65,7 @@ standalone canonicalization. Only the **derive** path uses the vendored copy.
 
 | Option | Correctness risk | Effort | Ongoing maintenance | Do upstream fixes reach us? | Verdict |
 |---|---|---|---|---|---|
-| **A. Reimplement URDNA2015 ourselves** | **High** — canonicalization is subtle (see `test075`) | High | High — we'd own a crypto-grade algorithm | Never (we diverge immediately) | ❌ Throws away a tested implementation |
+| **A. Reimplement URDNA2015 ourselves** | **High** — canonicalization is subtle and easy to get wrong | High | High — we'd own a crypto-grade algorithm | Never (we diverge immediately) | ❌ Throws away a tested implementation |
 | **B. Fork upstream to a separate repo** | Low | Medium | Medium — a repo + releases to keep alive | Manual (merge upstream) | ❌ Divergent dependency URL for every consumer |
 | **C. Wait for upstream to expose the map** | Low | Low for us | Low | n/a | ❌ Blocks delivery on a maintainer's timeline |
 | **D. Vendor renamed copy; keep upstream for verify** | Low — reuses upstream code verbatim | Low | Low–Medium — re-sync the *derive* copy only | **Verify: automatic** (version bump); Derive: manual re-sync | ✅ **Chosen** |

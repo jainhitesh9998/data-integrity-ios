@@ -80,6 +80,6 @@ jobs:
 
             The exact version bumps are in the `Package.resolved` diff and the
             [workflow run summary](../../actions/workflows/dependency-update.yml).
-            Review and merge if happy. (If this picks up a `swift-rdf-canonize`
-            fix for `test075`, also un-exclude it in `ConformanceRdfcTests` and
-            re-sync `Vendor/RDFCLabels` per its `NOTICE.md`.)
+            Review and merge if happy. (If this bumps `swift-rdf-canonize`,
+            re-sync `Vendor/RDFCLabels` per its `NOTICE.md` so the derive path
+            uses the same version.)

@@ -150,9 +150,9 @@ upstream vectors**, bundled under `Tests/DataIntegrityTests/Vectors/`
 (see [`Vectors/ATTRIBUTION.md`](Tests/DataIntegrityTests/Vectors/ATTRIBUTION.md)):
 
 - **RDF Dataset Canonicalization (RDFC-1.0)** — the W3C
-  [`rdf-canon`](https://github.com/w3c/rdf-canon) suite (`tests/rdfc10`): **63/64**
-  positive vectors pass. `test075` is a first-degree-hash ordering bug in the
-  upstream `swift-rdf-canonize` (0.2.2, latest) — reported upstream, documented + excluded.
+  [`rdf-canon`](https://github.com/w3c/rdf-canon) suite (`tests/rdfc10`): **64/64**
+  positive vectors pass. SHA-256 throughout, except `test075`, which the manifest
+  marks as the SHA-384 variant (run with SHA-384).
 - **JSON Canonicalization Scheme (RFC 8785)** — the
   [`cyberphone/json-canonicalization`](https://github.com/cyberphone/json-canonicalization)
   reference data, through this library's `JCS`: **6/6**. (Numbers are parsed by a

@@ -270,7 +270,7 @@ let derived = try await client.deriveCredential(
 - canonicalization parity, round-trip verify for every suite, P-384, JWK decode;
 - full `ecdsa-sd-2023` issue → derive → verify lifecycle and optional-field shapes;
 - **standard conformance suites** (run in CI on every push): W3C `rdf-canon`
-  (RDFC-1.0, 63/64 positive vectors — `test075` is an upstream ordering bug), RFC 8785 JCS via `cyberphone` (6/6), and
+  (RDFC-1.0, 64/64 positive vectors — incl. `test075`, the SHA-384 variant), RFC 8785 JCS via `cyberphone` (6/6), and
   Project Wycheproof ECDSA P-256/P-384 + Ed25519 — each group's key decoded
   through this library's own JWK / compressed-point decoders (exercising the
   iOS-14 SEC1 decompression). See `Tests/DataIntegrityTests/Vectors/ATTRIBUTION.md`;

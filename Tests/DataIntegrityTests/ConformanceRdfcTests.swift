@@ -1,5 +1,4 @@
 import XCTest
-import RDFCanonize
 @testable import DataIntegrity
 
 /// Conformance against the **W3C RDF Dataset Canonicalization** (RDFC-1.0 /
@@ -34,7 +33,7 @@ final class ConformanceRdfcTests: XCTestCase {
 
             let usesSha384 = sha384Vectors.contains(name)
             do {
-                let output = try RDFCanonize.canonicalize(
+                let output = try RDFCLabels.canonicalize(
                     nquads: input,
                     hashAlgorithm: usesSha384 ? .sha384 : .sha256,
                     workFactor: 1_000_000)

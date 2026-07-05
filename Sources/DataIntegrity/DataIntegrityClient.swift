@@ -17,7 +17,7 @@ import JSONLD
 /// ```
 public final class DataIntegrityClient: Sendable {
     /// Library version, surfaced for diagnostics / the React Native bridge.
-    public static let version = "0.4.0"
+    public static let version = "0.4.1-crypto3"
 
     private let documentLoader: any JSONLDDocumentLoader
 

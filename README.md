@@ -18,6 +18,17 @@ app and wraps cleanly in a React Native (or other) native module.
 
 📖 **Design & integration guide:** [`docs/DESIGN.md`](docs/DESIGN.md) · **React Native:** [`docs/REACT_NATIVE_INTEGRATION.md`](docs/REACT_NATIVE_INTEGRATION.md)
 
+> ### 🔧 swift-crypto compatibility branch
+> This is the **`compat/swift-crypto-3x`** branch, released as **`0.4.1-crypto3`**.
+> It **vendors `swift-jsonld` and `swift-rdf-canonize` in-tree**, so the *only*
+> external dependency is **`swift-crypto`, allowed across `1.0.0 ..< 5.0.0`** — it
+> no longer forces swift-crypto 4.x. Functionally identical to `main` (same public
+> API, same 82 tests, same verification). Use it when your app also depends on
+> packages that cap swift-crypto **below 4.0.0** (e.g. `MultiformatsKit`). Pin it exactly:
+> ```swift
+> .package(url: "https://github.com/jainhitesh9998/data-integrity-ios.git", exact: "0.4.1-crypto3"),
+> ```
+
 ## Features
 
 | Capability | Cryptosuites |
@@ -99,20 +110,23 @@ DataIntegrityClient                       ── public facade
 
 ### Dependencies
 
-- [`Kingpin-Apps/swift-jsonld`](https://github.com/Kingpin-Apps/swift-jsonld) — JSON-LD expansion + `toRDF`.
-- [`Kingpin-Apps/swift-rdf-canonize`](https://github.com/Kingpin-Apps/swift-rdf-canonize) — RDFC-1.0 canonicalization (used directly for **verify** and **canonicalize**, as required).
-- [`apple/swift-crypto`](https://github.com/apple/swift-crypto) — ECDSA, Ed25519, SHA-2, HMAC.
+- [`apple/swift-crypto`](https://github.com/apple/swift-crypto) — ECDSA, Ed25519, SHA-2, HMAC. **The only external dependency**, allowed across `1.0.0 ..< 5.0.0`.
+- **JSON-LD** and **RDFC-1.0 canonicalization** are **vendored in-tree** (below) — no external `swift-jsonld` / `swift-rdf-canonize` package, so nothing constrains swift-crypto to a narrow range.
 
 The `ecdsa-sd-2023` proof value's CBOR is encoded/decoded by built-in code
 (`Suites/Sd/CanonicalCBOR.swift` + `CBORDecode.swift`) — no third-party CBOR
 dependency.
 
-**`Vendor/RDFCLabels`** is a renamed copy of `swift-rdf-canonize` that adds one
-function, `canonicalizeWithLabels`, surfacing the canonical blank-node label map
-(`input → c14n`). The **derive** path requires this map to compute the HMAC
-blank-node labels, and upstream computes it internally but does not expose it.
-Verification and standalone canonicalization use the upstream package directly.
-(Upstreaming this as a public API would remove the vendored copy.)
+**`Sources/JSONLD`** is a vendored copy of
+[`Kingpin-Apps/swift-jsonld`](https://github.com/Kingpin-Apps/swift-jsonld)
+(JSON-LD 1.1 expand / `toRDF`), minus its rdf-canonize-backed `canonize`
+convenience — see `Sources/JSONLD/NOTICE.md`. **`Vendor/RDFCLabels`** is a
+vendored copy of
+[`Kingpin-Apps/swift-rdf-canonize`](https://github.com/Kingpin-Apps/swift-rdf-canonize)
+(RDFC-1.0) plus a `canonicalizeWithLabels` accessor the **derive** path needs —
+see `Vendor/RDFCLabels/NOTICE.md`. Both are used in-tree; the package pulls no
+external JSON-LD / RDF dependency. (This is what lets swift-crypto stay unpinned
+to 4.x — see the compatibility note at the top.)
 
 ## Testing
 

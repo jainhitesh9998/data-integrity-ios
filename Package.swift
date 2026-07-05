@@ -15,24 +15,35 @@ let package = Package(
         .library(name: "DataIntegrity", targets: ["DataIntegrity"]),
     ],
     dependencies: [
-        // JSON-LD 1.1 expansion + toRDF (Deserialize JSON-LD to RDF). Transitively pulls
-        // in swift-rdf-canonize, which we also use directly for RDFC-1.0 canonicalization.
-        .package(url: "https://github.com/Kingpin-Apps/swift-jsonld.git", from: "0.1.3"),
-        .package(url: "https://github.com/Kingpin-Apps/swift-rdf-canonize.git", from: "0.2.2"),
-        // ECDSA (P-256/P-384), Ed25519, SHA-256/384, HMAC. swift-crypto is the
-        // cross-platform CryptoKit (already pulled in transitively by rdf-canonize).
-        .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
+        // The ONLY external dependency. JSON-LD (the vendored `JSONLD` target) and
+        // RDFC-1.0 canonicalization (the vendored `RDFCLabels` sources inside the
+        // DataIntegrity target) are in-tree, so nothing here pins swift-crypto to a
+        // narrow range. Allow the full 1.x–4.x line: swift-crypto is API-compatible
+        // across it, and this package only uses stable primitives (SHA-256/384,
+        // P-256/P-384 ECDSA, Ed25519, HMAC). This lets a host app also depend on
+        // packages that cap swift-crypto below 4.0.0.
+        .package(url: "https://github.com/apple/swift-crypto.git", "1.0.0"..<"5.0.0"),
         // CBOR is decoded by a tiny built-in decoder (Suites/Sd/CBORDecode.swift)
-        // and encoded by CanonicalCBOR — no third-party CBOR dependency, which
-        // also avoids a `swiftcbor` package-identity clash with the wallet.
+        // and encoded by CanonicalCBOR — no third-party CBOR dependency.
     ],
     targets: [
+        // Vendored JSON-LD 1.1 (expand / toRDF / fromRDF / compact / frame). A
+        // verbatim copy of Kingpin-Apps/swift-jsonld (MIT) minus its
+        // rdf-canonize-backed `canonize` convenience, which this package doesn't
+        // use. No external dependencies. See Sources/JSONLD/NOTICE.md.
+        .target(
+            name: "JSONLD",
+            exclude: ["LICENSE", "NOTICE.md"]
+        ),
         .target(
             name: "DataIntegrity",
             dependencies: [
-                .product(name: "JSONLD", package: "swift-jsonld"),
-                .product(name: "RDFCanonize", package: "swift-rdf-canonize"),
+                "JSONLD",
                 .product(name: "Crypto", package: "swift-crypto"),
+            ],
+            exclude: [
+                "Vendor/RDFCLabels/LICENSE",
+                "Vendor/RDFCLabels/NOTICE.md",
             ],
             resources: [
                 .copy("Resources/contexts"),
@@ -42,9 +53,6 @@ let package = Package(
             name: "DataIntegrityTests",
             dependencies: [
                 "DataIntegrity",
-                // Imported directly by the RDFC-1.0 conformance tests to run the
-                // W3C rdf-canon suite (N-Quads in → canonical N-Quads out).
-                .product(name: "RDFCanonize", package: "swift-rdf-canonize"),
             ],
             resources: [
                 .copy("Vectors"),

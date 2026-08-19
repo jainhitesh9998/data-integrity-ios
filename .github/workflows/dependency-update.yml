@@ -3,8 +3,8 @@ name: Dependency Update
 # Weekly (and on-demand): refresh the Swift package dependencies to the latest
 # versions allowed by Package.swift, run the FULL regression suite (unit tests +
 # RDFC-1.0/JCS/Wycheproof conformance + iOS build), and open a PR **only if
-# everything still passes**. This is how an upstream fix (e.g. a new
-# swift-rdf-canonize release) is picked up automatically.
+# everything still passes**. Vendored RDFCLabels updates are intentionally handled
+# separately using the re-sync procedure in its NOTICE.md.
 #
 # Requires repo setting: Settings -> Actions -> General -> Workflow permissions
 # -> "Allow GitHub Actions to create and approve pull requests".
@@ -80,6 +80,6 @@ jobs:
 
             The exact version bumps are in the `Package.resolved` diff and the
             [workflow run summary](../../actions/workflows/dependency-update.yml).
-            Review and merge if happy. (If this bumps `swift-rdf-canonize`,
-            re-sync `Vendor/RDFCLabels` per its `NOTICE.md` so the derive path
-            uses the same version.)
+            Review and merge if happy. A transitive `swift-rdf-canonize` bump belongs
+            to `swift-jsonld`; `DataIntegrity` uses the independently reviewed vendored
+            copy described in `Vendor/RDFCLabels/NOTICE.md`.

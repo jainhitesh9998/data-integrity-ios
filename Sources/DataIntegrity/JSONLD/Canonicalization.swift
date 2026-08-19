@@ -1,21 +1,20 @@
 import Foundation
 import JSONLD
-import RDFCanonize
 
 /// JSON-LD → RDF → RDFC-1.0 canonical N-Quads.
 ///
 /// Pipeline: expand + `toRDF` (`swift-jsonld`) → map quads → `canonicalize`
-/// (`swift-rdf-canonize`, RDFC-1.0 / URDNA2015). RDF canonicalization always
+/// (vendored `RDFCLabels`, RDFC-1.0 / URDNA2015). RDF canonicalization always
 /// hashes with SHA-256 internally regardless of the signature curve; the
 /// suite-specific hash (SHA-256/384) is applied later to the canonical
 /// N-Quads bytes.
 enum Canonicalization {
-    /// Expand `json` to an RDF dataset and return it as `RDFCanonize` quads.
+    /// Expand `json` to an RDF dataset and return it as `RDFCLabels` quads.
     static func toRDFQuads(
         _ json: JSONValue,
         loader: any JSONLDDocumentLoader,
         base: URL? = nil
-    ) async throws -> [RDFCanonize.Quad] {
+    ) async throws -> [RDFCLabels.Quad] {
         var options = JSONLD.Options()
         options.documentLoader = loader
         options.base = base
@@ -39,7 +38,7 @@ enum Canonicalization {
     ) async throws -> String {
         let quads = try await toRDFQuads(json, loader: loader, base: base)
         do {
-            return try RDFCanonize.canonicalize(quads: quads)
+            return try RDFCLabels.canonicalize(quads: quads)
         } catch {
             throw DataIntegrityError(
                 .canonicalizationFailed,
@@ -60,10 +59,10 @@ enum Canonicalization {
         return NQuadLines.split(canonical)
     }
 
-    // MARK: - Quad mapping (JSONLD.Quad -> RDFCanonize.Quad)
+    // MARK: - Quad mapping (JSONLD.Quad -> RDFCLabels.Quad)
 
-    private static func mapQuad(_ q: JSONLD.Quad) -> RDFCanonize.Quad {
-        RDFCanonize.Quad(
+    private static func mapQuad(_ q: JSONLD.Quad) -> RDFCLabels.Quad {
+        RDFCLabels.Quad(
             subject: mapTerm(q.subject),
             predicate: mapTerm(q.predicate),
             object: mapTerm(q.object),
@@ -71,14 +70,14 @@ enum Canonicalization {
         )
     }
 
-    private static func mapTerm(_ t: JSONLD.Term) -> RDFCanonize.Term {
+    private static func mapTerm(_ t: JSONLD.Term) -> RDFCLabels.Term {
         switch t {
         case .iri(let s):
             return .iri(s)
         case .blankNode(let id):
             return .blankNode(id)
         case .literal(let l):
-            return .literal(RDFCanonize.Literal(
+            return .literal(RDFCLabels.Literal(
                 value: l.value,
                 datatype: l.datatype,
                 language: l.language,

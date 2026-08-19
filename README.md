@@ -85,7 +85,7 @@ JSON crosses the boundary as `String`; errors are a single
 ```
 DataIntegrityClient                       ── public facade
 ├─ JSON/JSONValue                          ── value-typed JSON model + JSONLD bridge
-├─ JSONLD/Canonicalization                 ── JSON-LD → RDF (swift-jsonld) → RDFC-1.0 (swift-rdf-canonize)
+├─ JSONLD/Canonicalization                 ── JSON-LD → RDF (swift-jsonld) → RDFC-1.0 (vendored RDFCLabels)
 ├─ JSONLD/ContextDocumentLoader            ── bundled + network @context loader, @protected stripping
 ├─ Crypto/{Encoding,VerificationKey,...}   ── base64url/base58/multibase/multikey, P-256/P-384/Ed25519, low-S
 ├─ Suites/
@@ -100,7 +100,7 @@ DataIntegrityClient                       ── public facade
 ### Dependencies
 
 - [`Kingpin-Apps/swift-jsonld`](https://github.com/Kingpin-Apps/swift-jsonld) — JSON-LD expansion + `toRDF`.
-- [`Kingpin-Apps/swift-rdf-canonize`](https://github.com/Kingpin-Apps/swift-rdf-canonize) — RDFC-1.0 canonicalization (used directly for **verify** and **canonicalize**, as required).
+- `RDFCLabels` (vendored from [`Kingpin-Apps/swift-rdf-canonize`](https://github.com/Kingpin-Apps/swift-rdf-canonize)) — RDFC-1.0 canonicalization for every path.
 - [`apple/swift-crypto`](https://github.com/apple/swift-crypto) — ECDSA, Ed25519, SHA-2, HMAC.
 
 The `ecdsa-sd-2023` proof value's CBOR is encoded/decoded by built-in code
@@ -111,8 +111,9 @@ dependency.
 function, `canonicalizeWithLabels`, surfacing the canonical blank-node label map
 (`input → c14n`). The **derive** path requires this map to compute the HMAC
 blank-node labels, and upstream computes it internally but does not expose it.
-Verification and standalone canonicalization use the upstream package directly.
-(Upstreaming this as a public API would remove the vendored copy.)
+Verification, derivation, and standalone canonicalization all use this one copy.
+`swift-jsonld` still resolves upstream `swift-rdf-canonize` transitively for its
+own package graph, but `DataIntegrity` no longer declares or links it directly.
 
 ## Testing
 

@@ -63,7 +63,7 @@ packages.
 > (matches the wallet's `Podfile`).
 
 This package's only third-party Swift dependencies are `swift-jsonld`,
-`swift-rdf-canonize`, and `swift-crypto`; SwiftPM resolves them automatically.
+the vendored RDF canonicalizer, and `swift-crypto`; SwiftPM resolves them automatically.
 The standard JSON-LD `@context`s are **bundled** in the package
 (`Resources/contexts`), so verification works offline and deterministically.
 

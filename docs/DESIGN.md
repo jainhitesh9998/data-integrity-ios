@@ -41,14 +41,14 @@ a server, or another Swift app.
   (JSON-LD→RDF→RDFC)   (rdfc/eddsa/2020)      (Sd/* primitives)    (Sd/* primitives)
         │                       │                  │                    │
         └───────── shared: JSON-LD expand+toRDF (swift-jsonld),  ───────┘
-                   RDFC-1.0 canonicalize (swift-rdf-canonize),
+                   RDFC-1.0 canonicalize (vendored RDFCLabels),
                    P-256/P-384/Ed25519 + SHA + HMAC (swift-crypto),
                    bundled @context loader, did:key/did:web resolution
 ```
 
 **The pipeline that underpins everything:** JSON → `JSONValue` → JSON-LD
 **expand + toRDF** (`swift-jsonld`) → map to quads → **RDFC-1.0 canonicalize**
-(`swift-rdf-canonize`) → canonical N-Quads. Signatures are computed/verified over
+(`RDFCLabels`) → canonical N-Quads. Signatures are computed/verified over
 hashes of those N-Quads.
 
 ---
@@ -102,8 +102,8 @@ Ports of digitalbazaar `di-sd-primitives`, faithful enough for byte-for-byte int
 ## 4. How each operation works
 
 ### canonicalize(jsonLd)
-Expand + `toRDF` (`swift-jsonld`) → map `JSONLD.Quad` → `RDFCanonize.Quad` →
-`RDFCanonize.canonicalize` (RDFC-1.0) → canonical N-Quads. `@context`s are resolved
+Expand + `toRDF` (`swift-jsonld`) → map `JSONLD.Quad` → `RDFCLabels.Quad` →
+`RDFCLabels.canonicalize` (RDFC-1.0) → canonical N-Quads. `@context`s are resolved
 by the document loader (§7).
 
 ### verifyCredential — ecdsa-rdfc-2019 / eddsa-rdfc-2022 / Ed25519Signature2020
@@ -199,14 +199,15 @@ verification, or inject your own `JSONLDDocumentLoader`.
 ## 8. Dependencies & the vendored canonicalizer
 
 - `Kingpin-Apps/swift-jsonld` — JSON-LD expand + `toRDF`.
-- `Kingpin-Apps/swift-rdf-canonize` — RDFC-1.0 (used directly for verify + canonicalize).
+- `RDFCLabels` — vendored RDFC-1.0 implementation used by every canonicalization path.
 - `apple/swift-crypto` — ECDSA, Ed25519, SHA-2, HMAC.
 - CBOR is **built in** (`Sd/CanonicalCBOR.swift` + `CBORDecode.swift`) — no CBOR dependency.
 
 `Vendor/RDFCLabels/` is a renamed copy of `swift-rdf-canonize` that adds one
 function — `canonicalizeWithLabels` — exposing the canonical blank-node label map
 that the **derive** path needs (upstream computes it internally but doesn't expose
-it). Verify/canonicalize use the upstream package directly. The full rationale —
+it). Verify/canonicalize also use the vendored implementation, avoiding two
+canonicalizers in this target. The full rationale —
 options weighed, decision matrix, sequence diagram, and the upstream-fix workflow —
 is in [ADR 0001](adr/0001-vendored-rdf-canonicalizer.md); re-sync steps are in
 `Vendor/RDFCLabels/NOTICE.md`.

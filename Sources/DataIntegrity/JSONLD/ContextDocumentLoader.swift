@@ -84,6 +84,7 @@ public final class ContextDocumentLoader: JSONLDDocumentLoader, @unchecked Senda
     /// iOS 14-compatible async fetch (the async `URLSession.data(from:)`
     /// API requires iOS 15), implemented over `dataTask` + a continuation.
     private static func fetch(_ url: URL) async throws -> Data {
+#if canImport(Darwin) || canImport(FoundationNetworking)
         try await withCheckedThrowingContinuation { continuation in
             var request = URLRequest(url: url)
             request.setValue("application/ld+json, application/json", forHTTPHeaderField: "Accept")
@@ -107,6 +108,12 @@ public final class ContextDocumentLoader: JSONLDDocumentLoader, @unchecked Senda
             }
             task.resume()
         }
+#else
+        throw DataIntegrityError(
+            .documentLoaderFailed,
+            "network context loading is unavailable on this platform"
+        )
+#endif
     }
 }
 

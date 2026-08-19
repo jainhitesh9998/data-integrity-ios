@@ -282,5 +282,6 @@ let derived = try await client.deriveCredential(
 
 ## 11. Platforms & limitations
 
-iOS 14+, macOS 13+; Swift 6 toolchain (consumable from a Swift 5 app target).
+iOS 14+, macOS 13+, watchOS 9+, tvOS 14+, visionOS 1+; Swift 6.1 toolchain
+(consumable from a Swift 5 app target).
 Android needs a parallel native implementation for `ecdsa-sd-2023`.

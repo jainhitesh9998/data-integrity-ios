@@ -176,7 +176,16 @@ three methods to JS — with the Inji Wallet as the worked example.
 
 ## Platforms
 
-iOS 14+, macOS 13+. Swift 6 toolchain (consumable from a Swift 5 app target).
+iOS 14+, macOS 13+, watchOS 9+, tvOS 14+, and visionOS 1+. Swift 6.1 or newer
+(consumable from a Swift 5 app target). Linux, Android, and WASI builds use
+FoundationNetworking when available; on targets without a network stack,
+bundled/offline contexts and `did:key` work while remote resolution reports an
+explicit unsupported-platform error.
+
+The 6.1 minimum is intentional: `swift-jsonld` currently resolves
+`swift-rdf-canonize` 0.2.2 and `swift-crypto` 4.5.x, whose manifests require
+Swift tools 6.1. Declaring 6.1 here makes older toolchains report the package as
+incompatible instead of attempting a build that can only fail during resolution.
 Verified to build for the iOS device and simulator SDKs and macOS.
 
 > CryptoKit's compressed EC-point APIs are iOS 16+, but Multikey/`did:key`

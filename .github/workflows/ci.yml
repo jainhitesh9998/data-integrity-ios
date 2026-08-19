@@ -14,6 +14,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  linux:
+    name: Build and test (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift toolchain
+        run: swift --version
+
+      - name: Verify minimum Swift version
+        run: |
+          swift --version | head -1
+          swift package dump-package >/dev/null
+
+      - name: Run tests
+        run: swift test --parallel
+
   test:
     name: Test (macOS) + iOS build
     runs-on: macos-15

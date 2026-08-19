@@ -58,7 +58,7 @@ Package Dependencies…* with an **exact version** pin, matching the app's other
 packages.
 
 > Toolchain: the package is `swift-tools-version: 6.0`. Xcode 15+/26 builds it
-> fine even though the app target is Swift 5 — a Swift 6 package compiles in its
+> fine even though the app target is Swift 5 — a Swift 6.1 package compiles in its
 > own language mode and links normally. Minimum deployment target is iOS 14
 > (matches the wallet's `Podfile`).
 

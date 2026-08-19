@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.1
 // DataIntegrity — W3C Verifiable Credential Data Integrity verification & selective
 // disclosure (ecdsa-sd-2023, ecdsa-rdfc-2019/jcs-2019, eddsa-rdfc-2022/jcs-2022,
 // Ed25519Signature2020) for Swift / iOS, with a small async String API that
@@ -10,6 +10,9 @@ let package = Package(
     platforms: [
         .iOS(.v14),
         .macOS(.v13),
+        .watchOS(.v9),
+        .tvOS(.v14),
+        .visionOS(.v1),
     ],
     products: [
         .library(name: "DataIntegrity", targets: ["DataIntegrity"]),

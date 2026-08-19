@@ -50,8 +50,7 @@ extension RDFCLabels {
     /// (`inputId → c14nId`), both stripped of the `_:` prefix. This is the
     /// piece upstream `swift-rdf-canonize` computes internally but does not
     /// expose; the ecdsa-sd-2023 *derive* path needs it to compute the HMAC
-    /// labels. (Verification and the standalone `canonicalize()` use the
-    /// upstream package directly.)
+    /// labels. All canonicalization paths use this vendored implementation.
     public static func canonicalizeWithLabels(
         quads: [Quad],
         hashAlgorithm: HashAlgorithm = .sha256,

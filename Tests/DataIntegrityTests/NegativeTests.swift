@@ -141,7 +141,7 @@ final class NegativeTests: XCTestCase {
     func testSdTamperNestedDisclosedFieldFails() async throws {
         let (_, json) = try await derived(
             mandatory: ["/issuer"], selective: ["/credentialSubject/address"])
-        var vc = try JSONValue(parsing: json)
+        let vc = try JSONValue(parsing: json)
         var obj = vc.objectValue!
         var subject = obj["credentialSubject"]!.objectValue!
         var address = subject["address"]!.objectValue!

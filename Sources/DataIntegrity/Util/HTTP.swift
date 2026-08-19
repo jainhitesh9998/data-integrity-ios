@@ -1,9 +1,13 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Minimal async HTTP GET, iOS 14-compatible (the async `URLSession.data`
 /// API requires iOS 15).
 enum HTTP {
     static func get(_ url: URL, accept: String) async throws -> Data {
+#if canImport(Darwin) || canImport(FoundationNetworking)
         try await withCheckedThrowingContinuation { continuation in
             var request = URLRequest(url: url)
             request.setValue(accept, forHTTPHeaderField: "Accept")
@@ -27,5 +31,11 @@ enum HTTP {
             }
             task.resume()
         }
+#else
+        throw DataIntegrityError(
+            .keyResolutionFailed,
+            "network key resolution is unavailable on this platform"
+        )
+#endif
     }
 }

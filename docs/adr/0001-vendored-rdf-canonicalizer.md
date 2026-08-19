@@ -1,6 +1,6 @@
 # ADR 0001 — Vendor a renamed copy of the RDF canonicalizer for selective disclosure
 
-- **Status:** Accepted
+- **Status:** Amended 2026-08-19
 - **Date:** 2026-06-30
 - **Area:** `DataIntegrity` · `ecdsa-sd-2023` derive
 - **Maintainer:** @jainhitesh9998
@@ -50,6 +50,24 @@ sequenceDiagram
 
 ## Decision
 
+### Current decision (2026-08-19 amendment)
+
+Use the vendored `RDFCLabels` implementation for verification, derivation, and
+standalone canonicalization. Remove the root `swift-rdf-canonize` declaration and
+product linkage from `Package.swift`. This eliminates two canonicalizer copies
+from the `DataIntegrity` target and ensures every path uses identical code.
+
+`swift-jsonld` still declares `swift-rdf-canonize` transitively. SwiftPM may
+therefore download that package while resolving `swift-jsonld`, but this package
+does not import or link its `RDFCanonize` product. Removing that transitive graph
+node requires an upstream `swift-jsonld` release that drops the dependency.
+
+Upstream fixes must now be applied by re-syncing `Vendor/RDFCLabels` and running
+the full RDFC conformance suite. If upstream exposes the label map, the preferred
+exit remains deleting the vendored implementation and using one upstream product.
+
+### Original decision (superseded by the amendment above)
+
 Vendor a **renamed copy** of `swift-rdf-canonize` under
 `Sources/DataIntegrity/Vendor/RDFCLabels/` with exactly two changes:
 
@@ -58,18 +76,18 @@ Vendor a **renamed copy** of `swift-rdf-canonize` under
 2. add one function, `canonicalizeWithLabels(quads:)`, that returns the canonical
    output **and** the `input → c14n` label map.
 
-Keep depending on the **upstream package directly** for verification and
-standalone canonicalization. Only the **derive** path uses the vendored copy.
+The original decision kept the **upstream package directly** for verification and
+standalone canonicalization, while only the **derive** path used the vendored copy.
 
-## Options we weighed
+## Options originally weighed
 
 | Option | Correctness risk | Effort | Ongoing maintenance | Do upstream fixes reach us? | Verdict |
 |---|---|---|---|---|---|
 | **A. Reimplement URDNA2015 ourselves** | **High** — canonicalization is subtle and easy to get wrong | High | High — we'd own a crypto-grade algorithm | Never (we diverge immediately) | ❌ Throws away a tested implementation |
 | **B. Fork upstream to a separate repo** | Low | Medium | Medium — a repo + releases to keep alive | Manual (merge upstream) | ❌ Divergent dependency URL for every consumer |
 | **C. Wait for upstream to expose the map** | Low | Low for us | Low | n/a | ❌ Blocks delivery on a maintainer's timeline |
-| **D. Vendor renamed copy; keep upstream for verify** | Low — reuses upstream code verbatim | Low | Low–Medium — re-sync the *derive* copy only | **Verify: automatic** (version bump); Derive: manual re-sync | ✅ **Chosen** |
-| **E. Vendor everything, drop the upstream dep** | Low | Low | Medium — re-sync *all* paths | Manual for everything | ⚠️ Loses auto-fix on the critical verify path |
+| **D. Vendor renamed copy; keep upstream for verify** | Low — reuses upstream code verbatim | Low | Low–Medium — re-sync the *derive* copy only | **Verify: automatic** (version bump); Derive: manual re-sync | Originally chosen; superseded |
+| **E. Vendor everything, drop the upstream dep** | Low | Low | Medium — re-sync *all* paths | Manual for everything | ✅ **Current amended choice** |
 
 The deciding factor between **D** and **E** was *blast radius*: verification is the
 security-critical path almost every consumer hits, so we want it on the maintained

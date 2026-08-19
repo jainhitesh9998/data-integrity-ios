@@ -30,6 +30,14 @@ final class KeyResolverTests: XCTestCase {
         XCTAssertThrowsError(try KeyResolver.didToHTTPSURL("did:example:123"))
     }
 
+    func testRejectsAmbiguousOrInjectedControllerURLs() {
+        XCTAssertThrowsError(try KeyResolver.didToHTTPSURL("https://user@example.com/did.json"))
+        XCTAssertThrowsError(try KeyResolver.didToHTTPSURL("https://example.com/did.json?key=alternate"))
+        XCTAssertThrowsError(try KeyResolver.didToHTTPSURL("did:web:example.com%2Fevil"))
+        XCTAssertThrowsError(try KeyResolver.didToHTTPSURL("did:web:example.com:..:admin"))
+        XCTAssertThrowsError(try KeyResolver.didToHTTPSURL("did:web:example.com::admin"))
+    }
+
     func testFindVerificationMethod() throws {
         let doc = try JSONValue(parsing: """
         {"id":"did:web:e",

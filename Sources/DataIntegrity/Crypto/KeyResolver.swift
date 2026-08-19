@@ -44,7 +44,14 @@ struct KeyResolver {
     static func didToHTTPSURL(_ verificationMethod: String) throws -> URL {
         let id = verificationMethod.split(separator: "#").first.map(String.init) ?? verificationMethod
         if id.hasPrefix("https://") {
-            guard let url = URL(string: id) else {
+            guard var components = URLComponents(string: id),
+                  components.scheme == "https", components.host?.isEmpty == false,
+                  components.user == nil, components.password == nil,
+                  components.query == nil else {
+                throw DataIntegrityError(.keyResolutionFailed, "invalid https verificationMethod")
+            }
+            components.fragment = nil
+            guard let url = components.url else {
                 throw DataIntegrityError(.keyResolutionFailed, "invalid https verificationMethod")
             }
             return url
@@ -53,12 +60,20 @@ struct KeyResolver {
             let rest = String(id.dropFirst("did:web:".count))
             let parts = rest.split(separator: ":", omittingEmptySubsequences: false)
                 .map { $0.removingPercentEncoding ?? String($0) }
-            guard let host = parts.first else {
+            guard let authority = parts.first, !authority.isEmpty,
+                  var components = URLComponents(string: "https://\(authority)"),
+                  components.host?.isEmpty == false, components.user == nil,
+                  components.password == nil, components.path.isEmpty,
+                  components.query == nil, components.fragment == nil else {
                 throw DataIntegrityError(.keyResolutionFailed, "invalid did:web verificationMethod")
             }
             let pathParts = Array(parts.dropFirst())
-            let path = pathParts.isEmpty ? ".well-known" : pathParts.joined(separator: "/")
-            guard let url = URL(string: "https://\(host)/\(path)/did.json") else {
+            guard pathParts.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." && !$0.contains("/") }) else {
+                throw DataIntegrityError(.keyResolutionFailed, "invalid did:web path")
+            }
+            let path = pathParts.isEmpty ? [".well-known", "did.json"] : pathParts + ["did.json"]
+            components.path = "/" + path.joined(separator: "/")
+            guard let url = components.url else {
                 throw DataIntegrityError(.keyResolutionFailed, "could not build did:web URL")
             }
             return url

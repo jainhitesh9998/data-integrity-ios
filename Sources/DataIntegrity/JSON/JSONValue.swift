@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 import JSONLD
 
 /// A JSON value model used internally for credential/proof manipulation

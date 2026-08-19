@@ -85,7 +85,7 @@ JSON crosses the boundary as `String`; errors are a single
 ```
 DataIntegrityClient                       ── public facade
 ├─ JSON/JSONValue                          ── value-typed JSON model + JSONLD bridge
-├─ JSONLD/Canonicalization                 ── JSON-LD → RDF (swift-jsonld) → RDFC-1.0 (swift-rdf-canonize)
+├─ JSONLD/Canonicalization                 ── JSON-LD → RDF (swift-jsonld) → RDFC-1.0 (vendored RDFCLabels)
 ├─ JSONLD/ContextDocumentLoader            ── bundled + network @context loader, @protected stripping
 ├─ Crypto/{Encoding,VerificationKey,...}   ── base64url/base58/multibase/multikey, P-256/P-384/Ed25519, low-S
 ├─ Suites/
@@ -100,7 +100,7 @@ DataIntegrityClient                       ── public facade
 ### Dependencies
 
 - [`Kingpin-Apps/swift-jsonld`](https://github.com/Kingpin-Apps/swift-jsonld) — JSON-LD expansion + `toRDF`.
-- [`Kingpin-Apps/swift-rdf-canonize`](https://github.com/Kingpin-Apps/swift-rdf-canonize) — RDFC-1.0 canonicalization (used directly for **verify** and **canonicalize**, as required).
+- `RDFCLabels` (vendored from [`Kingpin-Apps/swift-rdf-canonize`](https://github.com/Kingpin-Apps/swift-rdf-canonize)) — RDFC-1.0 canonicalization for every path.
 - [`apple/swift-crypto`](https://github.com/apple/swift-crypto) — ECDSA, Ed25519, SHA-2, HMAC.
 
 The `ecdsa-sd-2023` proof value's CBOR is encoded/decoded by built-in code
@@ -111,8 +111,9 @@ dependency.
 function, `canonicalizeWithLabels`, surfacing the canonical blank-node label map
 (`input → c14n`). The **derive** path requires this map to compute the HMAC
 blank-node labels, and upstream computes it internally but does not expose it.
-Verification and standalone canonicalization use the upstream package directly.
-(Upstreaming this as a public API would remove the vendored copy.)
+Verification, derivation, and standalone canonicalization all use this one copy.
+`swift-jsonld` still resolves upstream `swift-rdf-canonize` transitively for its
+own package graph, but `DataIntegrity` no longer declares or links it directly.
 
 ## Testing
 
@@ -175,7 +176,16 @@ three methods to JS — with the Inji Wallet as the worked example.
 
 ## Platforms
 
-iOS 14+, macOS 13+. Swift 6 toolchain (consumable from a Swift 5 app target).
+iOS 14+, macOS 13+, watchOS 9+, tvOS 14+, and visionOS 1+. Swift 6.1 or newer
+(consumable from a Swift 5 app target). Linux, Android, and WASI builds use
+FoundationNetworking when available; on targets without a network stack,
+bundled/offline contexts and `did:key` work while remote resolution reports an
+explicit unsupported-platform error.
+
+The 6.1 minimum is intentional: `swift-jsonld` currently resolves
+`swift-rdf-canonize` 0.2.2 and `swift-crypto` 4.5.x, whose manifests require
+Swift tools 6.1. Declaring 6.1 here makes older toolchains report the package as
+incompatible instead of attempting a build that can only fail during resolution.
 Verified to build for the iOS device and simulator SDKs and macOS.
 
 > CryptoKit's compressed EC-point APIs are iOS 16+, but Multikey/`did:key`

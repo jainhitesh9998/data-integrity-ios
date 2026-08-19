@@ -20,6 +20,7 @@ final class ConformanceRdfcTests: XCTestCase {
 
     func testRdfc10TestSuite() throws {
         let inputs = (Bundle.module.urls(forResourcesWithExtension: "nq", subdirectory: "Vectors/rdf-canon") ?? [])
+            .map { $0 as URL }
             .filter { $0.lastPathComponent.hasSuffix("-in.nq") }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
         try XCTSkipIf(inputs.isEmpty, "rdf-canon vectors not bundled")

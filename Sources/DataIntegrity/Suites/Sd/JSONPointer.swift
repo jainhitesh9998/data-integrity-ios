@@ -31,7 +31,7 @@ enum JSONPointer {
 
     private static func unescape(_ path: String) throws -> String {
         var out = ""
-        var chars = Array(path)
+        let chars = Array(path)
         var i = 0
         while i < chars.count {
             if chars[i] == "~", i + 1 < chars.count {

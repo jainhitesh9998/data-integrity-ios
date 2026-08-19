@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Minimal async HTTP GET, iOS 14-compatible (the async `URLSession.data`
 /// API requires iOS 15).

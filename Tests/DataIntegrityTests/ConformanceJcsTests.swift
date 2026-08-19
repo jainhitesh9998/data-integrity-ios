@@ -17,6 +17,7 @@ final class ConformanceJcsTests: XCTestCase {
 
     func testJcsReferenceVectors() throws {
         let inputs = (Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "Vectors/jcs/input") ?? [])
+            .map { $0 as URL }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
         try XCTSkipIf(inputs.isEmpty, "JCS vectors not bundled")
 

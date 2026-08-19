@@ -16,11 +16,14 @@ let package = Package(
     ],
     dependencies: [
         // JSON-LD 1.1 expansion + toRDF (Deserialize JSON-LD to RDF). Transitively pulls
-        // in swift-rdf-canonize, which we also use directly for RDFC-1.0 canonicalization.
+        // in swift-rdf-canonize. It remains an explicit root dependency because this
+        // target imports its RDFCanonize product directly; SwiftPM resolves the direct
+        // and transitive references to one package checkout (not two linked copies).
         .package(url: "https://github.com/Kingpin-Apps/swift-jsonld.git", from: "0.1.3"),
         .package(url: "https://github.com/Kingpin-Apps/swift-rdf-canonize.git", from: "0.2.2"),
         // ECDSA (P-256/P-384), Ed25519, SHA-256/384, HMAC. swift-crypto is the
-        // cross-platform CryptoKit (already pulled in transitively by rdf-canonize).
+        // cross-platform CryptoKit. It is explicit because this target imports Crypto;
+        // SwiftPM unifies it with rdf-canonize's transitive dependency.
         .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
         // CBOR is decoded by a tiny built-in decoder (Suites/Sd/CBORDecode.swift)
         // and encoded by CanonicalCBOR — no third-party CBOR dependency, which
@@ -33,6 +36,10 @@ let package = Package(
                 .product(name: "JSONLD", package: "swift-jsonld"),
                 .product(name: "RDFCanonize", package: "swift-rdf-canonize"),
                 .product(name: "Crypto", package: "swift-crypto"),
+            ],
+            exclude: [
+                "Vendor/RDFCLabels/LICENSE",
+                "Vendor/RDFCLabels/NOTICE.md",
             ],
             resources: [
                 .copy("Resources/contexts"),

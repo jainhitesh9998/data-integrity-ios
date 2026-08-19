@@ -65,4 +65,20 @@ final class KeyDecodingTests: XCTestCase {
     func testInvalidJWKThrows() {
         XCTAssertThrowsError(try JWKKey.decode(["kty": .string("EC"), "crv": .string("P-256")]))
     }
+
+    func testRejectsMismatchedOrUnknownJWKTypes() {
+        let edKey = Curve25519.Signing.PrivateKey().publicKey.rawRepresentation
+        let edX = Base64URL.encode(edKey)
+        XCTAssertThrowsError(try JWKKey.decode([
+            "kty": .string("EC"), "crv": .string("Ed25519"), "x": .string(edX),
+        ]))
+
+        let p256 = Array(P256.Signing.PrivateKey().publicKey.x963Representation)
+        let coordinates: [String: JSONValue] = [
+            "kty": .string("EC"), "crv": .string("P-521"),
+            "x": .string(Base64URL.encode(Data(p256[1..<33]))),
+            "y": .string(Base64URL.encode(Data(p256[33..<65]))),
+        ]
+        XCTAssertThrowsError(try JWKKey.decode(coordinates))
+    }
 }

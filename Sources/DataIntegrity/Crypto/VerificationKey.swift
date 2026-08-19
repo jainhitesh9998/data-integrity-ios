@@ -111,7 +111,7 @@ enum JWKKey {
         let kty = jwk["kty"]?.stringValue
         let crv = jwk["crv"]?.stringValue
 
-        if kty == "OKP" || crv == "Ed25519" {
+        if kty == "OKP" && crv == "Ed25519" {
             guard let x = jwk["x"]?.stringValue, let raw = Base64URL.decode(x),
                   let key = try? Curve25519.Signing.PublicKey(rawRepresentation: raw) else {
                 throw DataIntegrityError(.invalidMultikey, "invalid Ed25519 JWK")
@@ -119,6 +119,9 @@ enum JWKKey {
             return .ed25519(key)
         }
 
+        guard kty == "EC", crv == "P-256" || crv == "P-384" else {
+            throw DataIntegrityError(.invalidMultikey, "unsupported JWK kty/crv combination")
+        }
         guard let xStr = jwk["x"]?.stringValue, let yStr = jwk["y"]?.stringValue,
               let x = Base64URL.decode(xStr), let y = Base64URL.decode(yStr) else {
             throw DataIntegrityError(.invalidMultikey, "EC JWK missing x/y")

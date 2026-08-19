@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import JSONLD
 
 /// A `JSONLDDocumentLoader` that resolves `@context` documents from a
